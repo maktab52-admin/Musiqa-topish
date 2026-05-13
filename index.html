@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .song {
+      margin-top: 20px;
+    }
+
+    img {
+      width: 100%;
+      max-width: 180px;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 15px;
+        border-radius: 10px;
+      }
+      
+      h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🎵 Qo‘shiq Qidiruv</h1>
+
+    <input 
+      type="text" 
+      id="inputniqidirish" 
+      placeholder="Qo‘shiq yoki artist nomini yozing..."
+    >
+
+    <button onclick="searchSong()">Qidirish</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function searchSong() {
+      const query = document.getElementById('inputniqidirish').value.trim();
+      const resultDiv = document.getElementById('result');
+
+      if (!query) {
+        resultDiv.innerHTML = "Iltimos, qo‘shiq yoki artist nomini yozing.";
+        return;
+      }
+
+      resultDiv.innerHTML = "⏳ Yuklanmoqda...";
+
+      fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&limit=1`)
+        .then(response => response.json())
+        .then(data => {
+
+          if (data.results.length === 0) {
+            resultDiv.innerHTML = "⚠️ Qo‘shiq topilmadi.";
+            return;
+          }
+
+          const song = data.results[0];
+
+          resultDiv.innerHTML = `
+            <div class="song">
+              <h3>${song.trackName}</h3>
+              <p>🎤 ${song.artistName}</p>
+
+              <img src="${song.artworkUrl100}" alt="Album rasmi">
+
+              <audio controls>
+                <source src="${song.previewUrl}" type="audio/mpeg">
+              </audio>
+            </div>
+          `;
+        })
+        .catch(error => {
+          resultDiv.innerHTML = "❌ Xatolik yuz berdi.";
+        });
+    }
+
+    
+  </script>
+</body>
+</html>
